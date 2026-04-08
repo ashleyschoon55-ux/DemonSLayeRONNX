@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Anime Image Brightness Predictor</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        img { margin-top: 10px; border: 1px solid #ccc; border-radius: 8px; }
+        input, button { margin-top: 20px; font-size: 16px; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<h2>Upload Your Image</h2>
+<input type="file" id="fileInput">
+<br>
+<img id="uploadedImg" width="200">
+<p id="result"></p>
+
+<script>
+document.getElementById("fileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    const imgElement = document.getElementById("uploadedImg");
+    imgElement.src = URL.createObjectURL(file);
+
+    imgElement.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(imgElement, 0, 0, 64, 64);
+
+        const data = ctx.getImageData(0, 0, 64, 64).data;
+        let total = 0;
+        for (let i=0; i<data.length; i+=4) {
+            total += (data[i] + data[i+1] + data[i+2]) / 3; // average RGB
+        }
+        const avg = total / (64*64);
+
+        const prediction = avg < 128 ? "Dark Image" : "Bright Image";
+        document.getElementById("result").innerText = "Prediction: " + prediction;
+    };
+});
+</script>
+
+</body>
+</html>
